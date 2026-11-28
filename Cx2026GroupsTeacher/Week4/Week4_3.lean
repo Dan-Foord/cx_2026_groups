@@ -7,7 +7,7 @@ Authors: Gihan Marasingha
 module
 
 public import Mathlib.SetTheory.Cardinal.Finite
-public import Cx2026GroupsTeacher.Week4.Week4_0
+public import Cx2026GroupsTeacher.Week4.Week4_2
 meta import Cx2026GroupsAuthoring
 
 set_option doc.verso.module true

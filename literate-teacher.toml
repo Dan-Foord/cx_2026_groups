@@ -71,10 +71,13 @@ title = "Week 3.1: Intersections of subgroups"
 title = "Week 4"
 
 [modules."Cx2026GroupsTeacher.Week4.Week4_0"]
-title = "Week 4.0: Left cosets and the partition"
+title = "Week 4.0: Cardinality, bijections, invertible functions"
 
-[modules."Cx2026GroupsTeacher.Week4.Week4_1"]
-title = "Week 4.1: All left cosets have the same size"
+[modules."Cx2026GroupsTeacher.Week4.Week4_2"]
+title = "Week 4.2: Left Cosets"
+
+[modules."Cx2026GroupsTeacher.Week4.Week4_3"]
+title = "Week 4.3: All left cosets have the same size"
 
 [modules."Cx2026GroupsTeacher.Week5"]
 title = "Week 5"
