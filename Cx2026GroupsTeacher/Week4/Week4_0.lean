@@ -19,14 +19,17 @@ set_option doc.verso.suggestions false
 /-!
 # Cardinality and invertible functions
 
-What does it means for sets $`S` and $`T` to have the same size? It means we can establish a
+What does it mean for sets $`S` and $`T` to have the same size? It means we can establish a
 one-to-one correspondence between the elements of $`S` and the elements of $`T`.
 
 That is, there is some function $`f : S \to T` and a function $`g : T \to S` that are inverses of
 each other.
 
-So $`g \circ f : S \to S` is the identity function on $`S` and $`f \circ g : T \to S` is the
+So $`g \circ f : S \to S` is the identity function on $`S` and $`f \circ g : T \to T` is the
 identity function on $`T`.
+
+For such sets $`S` and $`T`, we say that $`S` is _equivalent_ to $`T`, written $`S \simeq T` or that
+$`S` and $`T` have the same _cardinality_.
 -/
 
 teacher_only in
@@ -35,23 +38,21 @@ teacher_only in
 set_option linter.unusedTactic false
 
 /-!
-As a first example, we'll prove something blindingly obvious, that $`ℤ` of integers has the same
+As a first example, we'll prove something blindingly obvious: the set $`ℤ` of integers has the same
 cardinality as itself. The most natural proof is to use the identity function in each direction.
 
-To avoid (or create?) confusion, I'll create the shorthand $`X = ℤ`, $`Y = ℤ`. I'll take
-$`\operatorname{id}_X` to denote the identity function from $`X` to $`Y` and I'll take
-$`\operatorname{id}_Y` to denote the identity function from $`Y` to $`X`.
+To keep track of the two directions, write $`X = ℤ` and $`Y = ℤ`.
+We'll show that $`X` and $`Y` have the same size by providing four pieces of data.
 
-Let $`\operatorname{id}_X : X \to Y` denote the identity function from $`X` to $`Y`, the function
-that maps each $`x \in X` to $`x`.
+1. The function $`\operatorname{id}_X : X \to Y`, which maps each $`x \in X` to $`x`.
+2. The function $`\operatorname{id}_Y : Y \to X`, which maps each $`y \in Y` to $`y`.
+3. The left inverse property. For every $`x \in X`,
+   $`\operatorname{id}_Y(\operatorname{id}_X(x)) = \operatorname{id}_Y(x) = x`.
+4. The right inverse property. For every $`y \in Y`,
+   $`\operatorname{id}_X(\operatorname{id}_Y(y)) = \operatorname{id}_X(y) = y`.
 
-Likewise, let $`\operatorname{id}_Y : Y \to X` denote the identity function from $`Y` to $`X`.
-
-We'll show that $`X` and $`Y` have the same size by providing the following pieces of data:
-
-1. The function $`\operatorname{id}_X : X \to Y`.
-2. The function $`\operatorname{id}_Y : Y \to X`.
-3. The fact that $`id_Y` is a left inverse of $`id_X`. That is, the fact that for all $`x \in X`,
+Together these give an equivalence $`X \simeq Y`. In Lean, `X ≃ Y` is notation for `Equiv X Y`,
+whose fields `toFun`, `invFun`, `left_inv`, and `right_inv` correspond to the four items above.
 -/
 
 open Function
@@ -60,6 +61,13 @@ NewTactic dsimp show rfl
 namespace cx_2026
 
 -- set_option course.checkProofs true
+
+/-!
+I'll start the Lean proof by writing abbreviations for the objects we are deadling with. The
+abbreviations aren't necessary but they help distinguish between different instances of the same
+quantity.
+-/
+
 section ZZ
 
 abbrev X := ℤ
@@ -70,7 +78,15 @@ abbrev idX (x : X) : Y := x
 
 abbrev idY (y : Y) : X := y
 
+/-!
+We can evaluate the identity function on `X` at the value `45` to give `45`.
+-/
+
 #eval idX 45
+
+/-!
+Complete the following proof that `X ≃ Y`.
+-/
 
 example : X ≃ Y where
   toFun := idX
