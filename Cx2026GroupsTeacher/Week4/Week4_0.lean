@@ -60,8 +60,6 @@ open Function
 NewTactic dsimp show rfl
 namespace cx_2026
 
--- set_option course.checkProofs true
-
 /-!
 I'll start the Lean proof by writing abbreviations for the objects we are deadling with. The
 abbreviations aren't necessary but they help distinguish between different instances of the same
@@ -69,6 +67,8 @@ quantity.
 -/
 
 section ZZ
+
+set_option course.checkProofs true
 
 abbrev X := ℤ
 
@@ -85,7 +85,15 @@ We can evaluate the identity function on `X` at the value `45` to give `45`.
 #eval idX 45
 
 /-!
-Complete the following proof that `X ≃ Y`.
+## Exercise 0.1
+
+Complete the following proof that `X ≃ Y`. Below, the {tactic}`dsimp` tactic is a definitional
+simplifier. It unfolds the specified definitions and performs other definitional simplifications.
+
+The {tactic}`show` tactic is used to restate the target to a definitionally equivalent form or
+simply to help the reader understand what needs to be proved at any given step in the proof.
+
+The {tactic}`rfl` tactic completes the proof of an equation that is true by definition.
 -/
 
 example : X ≃ Y where
@@ -100,9 +108,25 @@ example : X ≃ Y where
     dsimp only [LeftInverse]
     sorry
 
+teacher_only in
+example : X ≃ Y where
+  toFun := idX
+  invFun := idY
+  right_inv := by
+    dsimp only [RightInverse, LeftInverse]
+    show ∀ (y : Y), idX (idY y) = y
+    intro y
+    rfl
+  left_inv := by
+    dsimp only [LeftInverse]
+    intro x
+    rfl
+
 end ZZ
 
 /-!
+## Equivalence of ℕ and ℤ
+
 Below we show a more interesting result: there are are as many natural numbers (for Lean these are
 the non-negative integers) as there are integers!
 
@@ -126,24 +150,57 @@ We can compute with this function `NatToInt` using the `#eval` command:
 #eval NatToInt 3
 
 /-!
-We can eval evaluate this function over the range of natural numbers from 0 to 9.
+We can evaluate this function over the range of natural numbers from 0 to 9.
 -/
 
 #eval (List.range 10).map NatToInt
 
-#eval (List.range 10).map fun n => (n, NatToInt n)
-
 /-!
-What about the inverse function?
+## Exercise 0.2
+
+Complete the following definition of the inverse function of `NatToInt`. This will require some
+thought. You need to ensure `IntToNat (NatToInt n) = n` for every `n : ℕ` and that
+`NatToInt (IntToNat m) = m` for every `m : ℤ`.
+
+I've completed part of the function definiton. If `m ≥ 0`, then the function returns
+`(2 * m).toNat`. that is, it computes the integer `2 * m` and then converts it to a natural number
+and returns that natural number. You must do something similar for the `else` case.
+What should be returned if `m < 0`?
+
+Once you have completed the definition, uncomment the `#eval` line below. You should get a list of
+the natural numbers from 0 to 9.
 -/
 
 def IntToNat (m : ℤ) : ℕ :=
   if m ≥ 0 then (2 * m).toNat else sorry
 
+teacher_only in
+def IntToNat' (m : ℤ) : ℕ :=
+  if m ≥ 0 then (2 * m).toNat else (-(2 * m + 1)).toNat
+
 -- #eval (List.range 10).map (IntToNat ∘ NatToInt)
 
-NewTactic let by_cases simp grind ring
-NewTheorem congrFun' ite_congr ite_eq_left_of_eq_true eq_self ge_iff_le._simp_1 ite_eq_right_of_eq_false eq_false Int.sub_nonneg._simp_1
+teacher_only in
+#eval (List.range 10).map (IntToNat' ∘ NatToInt)
+
+
+/-!
+To check that `IntToNat (NatToInt n) = n`, we split into the even and odd cases.
+In each case, `simp [h]` uses what we know about the remainder to choose the right branch
+of `NatToInt`. The {tactic}`simp` tactic is another proof automation tool. It applies rewrites
+using a pre-defined set of lemmas and any results specified by the user.
+
+In the even case, the powerful {tactic}`grind` tactic finishes the arithmetic: halving and then
+doubling an even number gives the original number.
+-/
+
+/-!
+## Exericse 0.2
+
+Read the comments above then complete the proof of the theorem below. It isn't hard. You proceed
+mainly by using proof automation tactics, but you should try to understand what needs to be proved
+at each step in the proof.
+-/
 
 example : ℕ ≃ ℤ where
   toFun := NatToInt
@@ -151,7 +208,6 @@ example : ℕ ≃ ℤ where
   left_inv := by
     dsimp [Function.LeftInverse, NatToInt]
     intro n
-    let k : ℤ := n /2
     dsimp [IntToNat]
     by_cases h : n % 2 = 0
     · simp [h]
@@ -164,6 +220,29 @@ example : ℕ ≃ ℤ where
     dsimp [NatToInt]
     sorry
 
+teacher_only in
+example : ℕ ≃ ℤ where
+  toFun := NatToInt
+  invFun := IntToNat'
+  left_inv := by
+    dsimp [Function.LeftInverse, NatToInt]
+    intro n
+    dsimp [IntToNat']
+    by_cases h : n % 2 = 0
+    · simp [h]
+      grind
+    · simp [h]
+      grind
+  right_inv := by
+    dsimp [Function.RightInverse, Function.LeftInverse, IntToNat']
+    intro m
+    dsimp [NatToInt]
+    grind
+
+/-!
+## There are as many integers as even integers
+-/
+
 def EvenInts := {n : ℤ // Even n}
 
 example : ℤ ≃ EvenInts where
@@ -171,79 +250,5 @@ example : ℤ ≃ EvenInts where
   invFun := fun ⟨y, _⟩ => y/2
   left_inv := by grind
   right_inv := by grind
-
-
-
-
-
-
-
-/-!
-
-## Injectivity
-
-For a function $`f : S \to T` to be _injective_ (or one-to-one) means that for all
-$`s_1, s_2 \in S`, if $`f(s_1) = f(s_2)`, then $`s_1 = s_2`.
--/
-
-/-!
-For example, let $`f : ℤ \to ℤ` be function given by $`f(x) = 2x`. We'll prove that $`f` is
-injective.
-
-By definition, we must show, for all $`s_1, s_2 \in ℤ` that if $`f(s_1) = f(s_2)`,
-then $`s_1 = s_2`.
-
-So let $`s_1, s_2 \in ℤ` and assume that $`f(s_1) = f(s_2)`. That is, assume that $`2s_2 = 2s_2`.
-Then it follows that $`s_1 = s_2`.
-
-We present this proof in Lean. The {tactic}`grind` tactic is a powerful tool for proof
-automation. While you are still learning Lean, use it sparingly.
--/
-
-section injective_examples
-
-def f (x : ℤ) : ℤ := 2 * x
-
-example : Injective f := by
-  unfold Injective
-  show ∀ (s1 s2 : ℤ), f (s1) = f (s2) → s1 = s2
-  intro s1 s2 h
-  unfold f at h
-  grind
-  done
-
-
-
-end injective_examples
-
-
-
-
-/-!
-## Example 0.1
-
-Prove that if $`f : S \to T` and $`g : T \to U` are injective functions, then so is the composition
-$`g ∘ f : S \to U`.
--/
-
-
-
-section injective
-
-set_option course.checkProofs true
-
-NewTactic unfold show intro sorry done
-
-variable (S T U : Type) (f : S → T) (g : T → U)
-
-example : Injective (g ∘ f) := by
-  unfold Injective
-  show ∀ (s1 s2 : S), (g ∘ f) (s1) = (g ∘ f) (s2) → s1 = s2
-  intro s1 s2 h
-
-  sorry
-  done
-
-end injective
 
 end cx_2026
