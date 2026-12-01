@@ -6,7 +6,7 @@ Authors: Gihan Marasingha
 
 module
 
-public import Cx2026GroupsTeacher.Week4.Week4_1
+public import Cx2026GroupsTeacher.Week6.Week4_3
 public import Mathlib.SetTheory.Cardinal.Finite
 
 set_option doc.verso.module true
