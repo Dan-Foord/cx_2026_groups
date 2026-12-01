@@ -76,9 +76,6 @@ title = "Week 4.0: Cardinality, invertible functions"
 [modules."Cx2026GroupsTeacher.Week4.Week4_1"]
 title = "Week 4.1: Left Cosets"
 
-[modules."Cx2026GroupsTeacher.Week4.Week4_3"]
-title = "Week 4.3: All left cosets have the same size"
-
 [modules."Cx2026GroupsTeacher.Week5"]
 title = "Week 5"
 

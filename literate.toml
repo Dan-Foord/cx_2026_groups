@@ -26,5 +26,4 @@ description = "Curriculum X 2026–27: interactive course notes and Lean proofs.
 "Cx2026Groups.Week4" = {title = "Week 4"}
 "Cx2026Groups.Week4.Week4_0" = {title = "Week 4.0: Cardinality, invertible functions"}
 "Cx2026Groups.Week4.Week4_1" = {title = "Week 4.1: Left Cosets"}
-"Cx2026Groups.Week4.Week4_3" = {title = "Week 4.3: All left cosets have the same size"}
 Cx2026Groups = {title = "Course overview"}
