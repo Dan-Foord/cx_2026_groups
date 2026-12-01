@@ -47,25 +47,23 @@ section mod12
 
 def S : Set (ZMod 12) := {0, 1, 3}
 
-def mod12Coset (g : ZMod 12) : Set (ZMod 12) := g +ᵥ S
-
 /-!
 To test whether $`x` belongs to $`g + S`, subtract $`g` and check whether the
 result is 0, 1, or 3. This lets Lean filter the residues from 0 to 11 by membership
 in the translate.
 -/
 
-instance (g x : ZMod 12) : Decidable (x ∈ mod12Coset g) := by
-  rw [mod12Coset, mem_leftAddCoset_iff, S]
+instance (g x : ZMod 12) : Decidable (x ∈ g +ᵥ S) := by
+  rw [mem_leftAddCoset_iff, S]
   infer_instance
 
-def mod12CosetElements (g : ZMod 12) : List ℕ :=
-  (List.range 12).filter (fun x => (x : ZMod 12) ∈ mod12Coset g)
+def mod12Elements (A : Set (ZMod 12)) [DecidablePred (· ∈ A)] : List ℕ :=
+  (List.range 12).filter (fun x => (x : ZMod 12) ∈ A)
 
-#eval mod12CosetElements 0
-#eval mod12CosetElements 1
-#eval mod12CosetElements 2
-#eval mod12CosetElements 8
+#eval mod12Elements ((0 : ZMod 12) +ᵥ S)
+#eval mod12Elements ((1 : ZMod 12) +ᵥ S)
+#eval mod12Elements ((2 : ZMod 12) +ᵥ S)
+#eval mod12Elements ((8 : ZMod 12) +ᵥ S)
 
 /-!
 Each translate has three elements. The first two are distinct and both contain 1.
@@ -77,32 +75,28 @@ end mod12
 ## Computing translates under multiplication modulo 5
 
 The invertible residues modulo 5 are 1, 2, 3, and 4. They form the group
-`(ZMod 5)ˣ` under multiplication. Take the set $`T = \{1,4\}`. In Lean we write
-4 as `-1` in this set.
+`(ZMod 5)ˣ` under multiplication. Take $`T = \{1,2\}`.
 -/
 
-def T : Set (ZMod 5)ˣ := {1, -1}
-
-def mod5Coset (g : (ZMod 5)ˣ) : Set (ZMod 5)ˣ := g • T
+def T : Set (ZMod 5)ˣ := {u | (u : ZMod 5) = 1 ∨ (u : ZMod 5) = 2}
 
 /-!
 The membership test multiplies on the left by $`g^{-1}` and checks whether the
-result is 1 or 4. Filtering the four residues gives $`1T = \{1,4\}` and
-$`2T = \{2,3\}`.
+result is 1 or 2. The function `mod5Elements` lists which of the four units
+belong to the given set.
 -/
 
-instance (g x : (ZMod 5)ˣ) : Decidable (x ∈ mod5Coset g) := by
-  rw [mod5Coset, mem_leftCoset_iff, T]
+instance (g x : (ZMod 5)ˣ) : Decidable (x ∈ g • T) := by
+  rw [mem_leftCoset_iff, T, Set.mem_ofPred_eq]
   infer_instance
 
 def mod5Units : List (ZMod 5)ˣ :=
-  [1, ZMod.unitOfCoprime 2 (by decide), ZMod.unitOfCoprime 3 (by decide),
-    ZMod.unitOfCoprime 4 (by decide)]
+  [1, ZMod.unitOfCoprime 2 (by decide), ZMod.unitOfCoprime 3 (by decide), -1]
 
-def mod5CosetElements (g : (ZMod 5)ˣ) : List ℕ :=
-  (mod5Units.filter (fun x => x ∈ mod5Coset g)).map (fun x => (x : ZMod 5).val)
+def mod5Elements (A : Set (ZMod 5)ˣ) [DecidablePred (· ∈ A)] : List ℕ :=
+  (mod5Units.filter (fun x => x ∈ A)).map (fun x => (x : ZMod 5).val)
 
-#eval mod5CosetElements 1
-#eval mod5CosetElements (ZMod.unitOfCoprime 2 (by decide))
+#eval mod5Elements ((1 : (ZMod 5)ˣ) • T)
+#eval mod5Elements ((-1 : (ZMod 5)ˣ) • T)
 
 end cx_2026
