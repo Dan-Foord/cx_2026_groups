@@ -9,6 +9,8 @@ module
 public import Mathlib.GroupTheory.Coset.Basic
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Linter.MinImports
+meta import Mathlib.Algebra.Group.Pointwise.Finset.Scalar
+meta import Mathlib.Data.Finset.Sort
 meta import Mathlib.Data.ZMod.Basic
 meta import Cx2026GroupsAuthoring
 meta import Cx2026GroupsTools
@@ -27,7 +29,7 @@ translate is called a left coset.
 The aim of this file is to show that all left translates of $`S` have the same cardinality.
 For every $`g \in G`, we have $`gS \simeq S`, using the notation of the previous file.
 
-Lean writes $`gS` as `g • S`. For an additive group, Lean writes $`g + S` as `g +ᵥ S`.
+In Lean we write $`gS` as `g • S`. For an additive group, we write $`g + S` as `g +ᵥ S`.
 -/
 
 teacher_only in
@@ -45,29 +47,16 @@ The additive group is `ZMod 12`. Consider the subset $`S = \{0, 1, 3\}` of `ZMod
 -/
 section mod12
 
-def S : Set (ZMod 12) := {0, 1, 3}
+def S : Finset (ZMod 12) := {0, 1, 3}
 
 /-!
-To test whether $`x` belongs to $`g + S`, subtract $`g` and check whether the
-result is 0, 1, or 3. This lets Lean filter the residues from 0 to 11 by membership
-in the translate.
+Here are some left translates of `S`. Note that they all have the same size.
 -/
 
-instance (g x : ZMod 12) : Decidable (x ∈ g +ᵥ S) := by
-  rw [mem_leftAddCoset_iff, S]
-  infer_instance
-
-def mod12Elements (A : Set (ZMod 12)) [DecidablePred (· ∈ A)] : List ℕ :=
-  (List.range 12).filter (fun x => (x : ZMod 12) ∈ A)
-
-#eval mod12Elements ((0 : ZMod 12) +ᵥ S)
-#eval mod12Elements ((1 : ZMod 12) +ᵥ S)
-#eval mod12Elements ((2 : ZMod 12) +ᵥ S)
-#eval mod12Elements ((8 : ZMod 12) +ᵥ S)
-
-/-!
-Each translate has three elements. The first two are distinct and both contain 1.
--/
+#eval (0 : ZMod 12) +ᵥ S
+#eval (1 : ZMod 12) +ᵥ S
+#eval (2 : ZMod 12) +ᵥ S
+#eval (8 : ZMod 12) +ᵥ S
 
 end mod12
 
@@ -78,25 +67,16 @@ The invertible residues modulo 5 are 1, 2, 3, and 4. They form the group
 `(ZMod 5)ˣ` under multiplication. Take $`T = \{1,2\}`.
 -/
 
-def T : Set (ZMod 5)ˣ := {u | (u : ZMod 5) = 1 ∨ (u : ZMod 5) = 2}
+def T : Finset (ZMod 5)ˣ := {1, ZMod.unitOfCoprime 2 (by decide)}
+
+local instance : Repr (ZMod 5)ˣ where
+  reprPrec u prec := reprPrec (u : ZMod 5) prec
 
 /-!
-The membership test multiplies on the left by $`g^{-1}` and checks whether the
-result is 1 or 2. The function `mod5Elements` lists which of the four units
-belong to the given set.
+Here are the left translates `1 • T` and `-1 • T`.
 -/
 
-instance (g x : (ZMod 5)ˣ) : Decidable (x ∈ g • T) := by
-  rw [mem_leftCoset_iff, T, Set.mem_ofPred_eq]
-  infer_instance
-
-def mod5Units : List (ZMod 5)ˣ :=
-  [1, ZMod.unitOfCoprime 2 (by decide), ZMod.unitOfCoprime 3 (by decide), -1]
-
-def mod5Elements (A : Set (ZMod 5)ˣ) [DecidablePred (· ∈ A)] : List ℕ :=
-  (mod5Units.filter (fun x => x ∈ A)).map (fun x => (x : ZMod 5).val)
-
-#eval mod5Elements ((1 : (ZMod 5)ˣ) • T)
-#eval mod5Elements ((-1 : (ZMod 5)ˣ) • T)
+#eval (1 : (ZMod 5)ˣ) • T
+#eval (-1 : (ZMod 5)ˣ) • T
 
 end cx_2026
