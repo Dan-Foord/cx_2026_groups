@@ -87,9 +87,12 @@ end mod5x
 
 Left translation sends $`s\in S` to $`gs\in gS`.
 
-In Lean we can use a set as a type. For `s : S`, `s.val` is the element of `G` and
-`s.property` proves that it belongs to `S`. To return an element of a set, we use
-`⟨value, proof⟩`. The defition of `left_translate` shows how to construct a membership proof.
+In Lean we write the type of elements of $`S` as `{x : G // x ∈ S}`. This is a subtype
+of `G`. An element `s` of this subtype has a value `s.val : G` and a proof
+`s.property : s.val ∈ S`. We build such an element with `⟨value, proof⟩`.
+
+In the definition below, `s : S` is shorthand for `s : {x : G // x ∈ S}`. The result
+belongs to `{x : G // x ∈ g • S}`, which we write here as `(g • S : Set G)`.
 -/
 
 variable {G : Type*} [Group G] (S : Set G) (g : G)
@@ -102,8 +105,9 @@ def left_translate (s : S) : (g • S : Set G) := by
 /-!
 ## Exercise 1.1
 
-Complete the definition of the `undo_left_translate` function. At the point of the first sorry,
-you have an element `x ∈ g • S` and you need to return an element of `↑S`
+Complete the definition of `undo_left_translate`. After `obtain`, you have an element
+`x : G` and a proof `hx : x ∈ g • S`. To return an element of `{y : G // y ∈ S}`,
+choose `y` in the first hole and prove `y ∈ S` in the second.
 -/
 
 def undo_left_translate (h : (g • S : Set G)) : S := by
