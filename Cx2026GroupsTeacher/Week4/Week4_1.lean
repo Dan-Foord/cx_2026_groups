@@ -82,32 +82,81 @@ Here are the left translates `1 • T` and `-1 • T`.
 
 end mod5x
 
-open Function
+/-!
+## The two maps
+
+Left translation sends $`s\in S` to $`gs\in gS`.
+
+In Lean we can use a set as a type. For `s : S`, `s.val` is the element of `G` and
+`s.property` proves that it belongs to `S`. To return an element of a set, we use
+`⟨value, proof⟩`. The defition of `left_translate` shows how to construct a membership proof.
+-/
 
 variable {G : Type*} [Group G] (S : Set G) (g : G)
 
 def left_translate (s : S) : (g • S : Set G) := by
   refine ⟨g * s.val, ?_⟩
-  exact mem_leftCoset g s.property
+  rw [mem_leftCoset_iff]
+  simp
 
+/-!
+## Exercise 1.1
+
+Complete the definition of the `undo_left_translate` function. At the point of the first sorry,
+you have an element `x ∈ g • S` and you need to return an element of `↑S`
+-/
 
 def undo_left_translate (h : (g • S : Set G)) : S := by
+  obtain ⟨x, hx⟩ := h
+  refine ⟨sorry , ?_⟩
+  sorry
+
+teacher_only in
+def undo_left_translate' (h : (g • S : Set G)) : S := by
   obtain ⟨x, hx⟩ := h
   rw [mem_leftCoset_iff] at hx
   refine ⟨g⁻¹ * x, hx⟩
 
-public def S_equiv_gS : S ≃ (g • S : Set G) where
+/-!
+## Exercise 1.2
+
+Complete the equivalence using the two maps above. The field `left_inv` asks you
+to translate an element of `S` and then translate back. The field `right_inv` asks
+you to start in `g • S` and do the steps in reverse order.
+
+In each proof, `apply Subtype.ext` reduces the goal to equality of the underlying
+elements of `G`. The first `change` is supplied. In the second proof, use
+`change` to write down the product in the other order. The cancellation lemmas
+`inv_mul_cancel_left` and `mul_inv_cancel_left` give the two identities.
+-/
+
+example : S ≃ (g • S : Set G) where
   toFun := left_translate S g
   invFun := undo_left_translate S g
   left_inv := by
-    dsimp [LeftInverse]
-    dsimp [left_translate, undo_left_translate]
     intro s
-    simp
+    apply Subtype.ext
+    dsimp [undo_left_translate, left_translate]
+    -- change g⁻¹ * (g * s.val) = s.val
+    sorry
   right_inv := by
-    dsimp [RightInverse, LeftInverse]
-    dsimp [left_translate, undo_left_translate]
+    intro x
+    apply Subtype.ext
+    sorry
+
+teacher_only in
+public def S_equiv_gS : S ≃ (g • S : Set G) where
+  toFun := left_translate S g
+  invFun := undo_left_translate' S g
+  left_inv := by
     intro s
-    simp
+    apply Subtype.ext
+    dsimp [undo_left_translate, left_translate]
+    apply inv_mul_cancel_left
+  right_inv := by
+    intro x
+    apply Subtype.ext
+    dsimp [undo_left_translate, left_translate]
+    apply mul_inv_cancel_left
 
 end cx_2026
