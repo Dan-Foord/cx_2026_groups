@@ -66,6 +66,7 @@ end mod12
 The invertible residues modulo 5 are 1, 2, 3, and 4. They form the group
 `(ZMod 5)ˣ` under multiplication. Take $`T = \{1,2\}`.
 -/
+section mod5x
 
 def T : Finset (ZMod 5)ˣ := {1, ZMod.unitOfCoprime 2 (by decide)}
 
@@ -78,5 +79,35 @@ Here are the left translates `1 • T` and `-1 • T`.
 
 #eval (1 : (ZMod 5)ˣ) • T
 #eval (-1 : (ZMod 5)ˣ) • T
+
+end mod5x
+
+open Function
+
+variable {G : Type*} [Group G] (S : Set G) (g : G)
+
+def left_translate (s : S) : (g • S : Set G) := by
+  refine ⟨g * s.val, ?_⟩
+  exact mem_leftCoset g s.property
+
+
+def undo_left_translate (h : (g • S : Set G)) : S := by
+  obtain ⟨x, hx⟩ := h
+  rw [mem_leftCoset_iff] at hx
+  refine ⟨g⁻¹ * x, hx⟩
+
+public def S_equiv_gS : S ≃ (g • S : Set G) where
+  toFun := left_translate S g
+  invFun := undo_left_translate S g
+  left_inv := by
+    dsimp [LeftInverse]
+    dsimp [left_translate, undo_left_translate]
+    intro s
+    simp
+  right_inv := by
+    dsimp [RightInverse, LeftInverse]
+    dsimp [left_translate, undo_left_translate]
+    intro s
+    simp
 
 end cx_2026
