@@ -13,13 +13,13 @@ set_option doc.verso.module true
 /-!
 # Week 4
 
-You will investigate what it means for a set[^set-type] {lit}`S` and a set {lit}`T` to have the same
-size. This is the notion of _equivalence_ of sets.
+You will investigate what it means for a set {lit}`S` and a set {lit}`T` to have the same size.
+This is the notion of _equivalence_ of sets. [^Terminology]
 
 Given a group $`G`, a subset $`S` of $`G`, and an element $`g ∈ G` you will prove that the coset
-$`gH` has the same size as $`H`.
+$`gS` has the same size as $`S`.
 
 
-[^set-type]: Technically, we ask what it means for a type {lit}`S` and a type {lit}`T` to have the
-same size or to be equivalent.
+[^Terminology]: Technically, we ask what it means for a type {lit}`S` and a type {lit}`T` to have
+the same size or to be equivalent.
 -/
