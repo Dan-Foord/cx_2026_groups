@@ -21,7 +21,9 @@ set_option doc.verso.suggestions false
 Let $`G` be a group and let $`H` be a subgroup of $`G`. The left coset $`gH` is the set of all
 elements $`gh` where $`g \in G` and $`h \in H`.
 
-We will show that all cosets of $`H` have the same cardinality.
+The aim of this file is to show that all cosets of $`H` have the same cardinality. Specifically, we
+will show that for every $`g \in G`, we have $`gH \simeq H`, using the notation of the previous
+file.
 -/
 
 teacher_only in

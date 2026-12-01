@@ -6,7 +6,8 @@ Authors: Gihan Marasingha
 
 module
 
-import Mathlib.Tactic.Ring
+import Mathlib.Algebra.Group.Even
+import Mathlib.Algebra.Ring.Int.Defs
 import Mathlib.Tactic.Linter.MinImports
 public import Cx2026GroupsTeacher.Week3.Week3_1
 meta import Cx2026GroupsAuthoring
@@ -138,6 +139,8 @@ There is a subtlety in the definition of the function. In the expression `let k 
 the `n / 2` is integer division. It rounds down. Thus `5 / 2 = 2`.
 -/
 
+section NZ
+
 def NatToInt (n : ℕ) : ℤ :=
   let k : ℤ := n / 2
   if n % 2 = 0 then k else -k - 1
@@ -185,8 +188,10 @@ teacher_only in
 
 
 /-!
-To check that `IntToNat (NatToInt n) = n`, we split into the even and odd cases.
-In each case, `simp [h]` uses what we know about the remainder to choose the right branch
+To check that `IntToNat (NatToInt n) = n`, we split into the even and odd cases using the
+{tactic}`by_cases` tactic.
+
+In each case, `simp [h]` uses what we know about the remainder to choose the correct branch
 of `NatToInt`. The {tactic}`simp` tactic is another proof automation tool. It applies rewrites
 using a pre-defined set of lemmas and any results specified by the user.
 
@@ -195,7 +200,7 @@ doubling an even number gives the original number.
 -/
 
 /-!
-## Exericse 0.2
+## Exericse 0.3
 
 Read the comments above then complete the proof of the theorem below. It isn't hard. You proceed
 mainly by using proof automation tactics, but you should try to understand what needs to be proved
@@ -206,18 +211,19 @@ example : ℕ ≃ ℤ where
   toFun := NatToInt
   invFun := IntToNat
   left_inv := by
-    dsimp [Function.LeftInverse, NatToInt]
+    dsimp [LeftInverse]
+    show ∀ (n : ℕ), IntToNat (NatToInt n) = n
     intro n
-    dsimp [IntToNat]
+    dsimp [NatToInt]
     by_cases h : n % 2 = 0
     · simp [h]
+      dsimp [IntToNat]
       grind
     · simp [h]
+      dsimp [IntToNat]
       sorry
   right_inv := by
-    dsimp [Function.RightInverse, Function.LeftInverse, IntToNat]
-    intro m
-    dsimp [NatToInt]
+    dsimp [RightInverse, LeftInverse]
     sorry
 
 teacher_only in
@@ -225,30 +231,98 @@ example : ℕ ≃ ℤ where
   toFun := NatToInt
   invFun := IntToNat'
   left_inv := by
-    dsimp [Function.LeftInverse, NatToInt]
+    dsimp [LeftInverse]
+    show ∀ (n : ℕ), IntToNat' (NatToInt n) = n
     intro n
-    dsimp [IntToNat']
+    dsimp [NatToInt]
     by_cases h : n % 2 = 0
     · simp [h]
+      dsimp [IntToNat']
       grind
     · simp [h]
-      grind
+      dsimp [IntToNat']
+      sorry
   right_inv := by
-    dsimp [Function.RightInverse, Function.LeftInverse, IntToNat']
+    dsimp [RightInverse, LeftInverse]
+    show ∀ (m : ℤ), NatToInt (IntToNat' m) = m
     intro m
-    dsimp [NatToInt]
-    grind
+    dsimp [IntToNat']
+    by_cases h : m ≥ 0
+    · simp [h]
+      dsimp [NatToInt]
+      grind
+    · simp [h]
+      dsimp [NatToInt]
+      grind
+    done
+
+end NZ
 
 /-!
 ## There are as many integers as even integers
+
+We introduce a quantity `EvenInts` that represents the even integers. We construct a function
+`IntToEven : ℤ → EvenInts` and a function `EvenToInt : EvenInts → ℤ` that are mutually inverse.
 -/
+
+section IntEven
 
 def EvenInts := {n : ℤ // Even n}
 
+/-!
+If the function `IntToEven` looks unusual, it's because `EvenInts` is a _subtype_ of `ℤ`. Roughly
+speaking, it is the function that takes each integer `x` to a obejct that consists of the integer
+`2 * x` and the proof that `2 * x` is even.
+-/
+
+def IntToEven : ℤ → EvenInts := fun x => ⟨2 * x, ⟨x, by rw [two_mul]⟩ ⟩
+
+
+#synth NonAssocSemiring ℤ
+
+set_option trace.Meta.synthInstance true in
+#synth NonAssocSemiring ℤ
+
+set_option pp.explicit true in
+#synth NonAssocSemiring ℤ
+
+
+#min_imports in
+theorem my_test (x : ℤ) : 2 * x = x + x := by
+  exact two_mul x
+
+/-!
+## Exercise 0.4
+
+Complete the following definition of `EvenToInt`. This is meant to be the inverse function of
+`IntToEven`. You are meant to provide `EvenToInt` with an element of `EvenInts`
+-/
+
+def EvenToInt : EvenInts → ℤ := fun ⟨y, _⟩ => sorry
+
+teacher_only in
+def EvenToInt' : EvenInts → ℤ := fun ⟨y, _⟩ => y / 2
+
 example : ℤ ≃ EvenInts where
-  toFun := fun x => ⟨2 * x, ⟨x, by ring⟩⟩
-  invFun := fun ⟨y, _⟩ => y/2
-  left_inv := by grind
-  right_inv := by grind
+  toFun := IntToEven
+  invFun := EvenToInt
+  left_inv := by
+    -- Try some `dsimp`s to unfold the definitions.
+    -- Then use the `grind` tactic to complete this part of the proof.
+    sorry
+  right_inv := by
+    sorry
+
+teacher_only in
+example : ℤ ≃ EvenInts where
+  toFun := IntToEven
+  invFun := EvenToInt'
+  left_inv := by
+    dsimp [IntToEven, LeftInverse, EvenToInt']
+    grind
+  right_inv := by
+    sorry
+
+end IntEven
 
 end cx_2026
