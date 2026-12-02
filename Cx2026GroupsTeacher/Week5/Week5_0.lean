@@ -6,8 +6,13 @@ Authors: Gihan Marasingha
 
 module
 
+public import Cx2026GroupsTeacher.Week4.Week4_1
 public import Mathlib.GroupTheory.Coset.Card
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Use
+import Mathlib.Data.ZMod.Basic
+meta import Mathlib.Data.ZMod.Basic
 meta import Cx2026GroupsTools
 meta import Cx2026GroupsAuthoring
 
@@ -15,33 +20,7 @@ set_option doc.verso.module true
 set_option doc.verso.suggestions false
 
 /-!
-# Lagrange's theorem
-
-MY THOUGHTS:
-
-The setup is that $`G` is a finite group and that $`H` is a subgroup of $`G`.
-
-What I need to prove is that all cosets of $`H`have the same size (i.e. there is a bijection between
-cosets) and (in particular) that each coset has the same size as $`H`.
-
-I also need to show that the cosets of $`H` form a partition of $`G`. From this it follows (why)
-that the size of $`G` is the sum of the sizes of the cosets.
-
-But the sum of the sizes of the cosets is the size of one coset times the number of cosets (as they
-all have the same size). This gives Lagrange's theorem.
--/
-
-/-!
-
-Prior material:
-
-Let $`G` be a finite group and $`H` a subgroup. The distinct left cosets of $`H`
-partition $`G`, and each coset has $`|H|` elements. If $`[G:H]` denotes the number
-of left cosets, then $`|G|=[G:H]\,|H|`. In particular, $`|H|` divides $`|G|`.
-
-In our example modulo 12, there are three cosets, each of size four, so
-$`12=3\cdot 4`. Which part of the proof guarantees that each residue gets
-counted exactly once? Which part gives the four elements in each coset?
+# Equivalence relations and partitions
 -/
 
 namespace cx_2026
@@ -53,14 +32,42 @@ NewTheorem Nat.card_prod Nat.card_congr Nat.mul_comm Exists.intro
 
 public section
 
-set_option course.checkProofs true
+-- set_option course.checkProofs true
+
+NewTactic intro ring norm_num linarith obtain
+
+NewTheorem dvd_def propext
 
 /-!
-## Exercise 0.1
+## Equivalence relations
+
+Let $`S` be a set and let
 
 Use {name}`Nat.card_congr` to turn the bijection into an equality of cardinalities.
 Then use {name}`Nat.card_prod` to rewrite the cardinality of the product type.
 -/
+
+example : Equivalence (fun x y : ℤ => 12 ∣ y - x) where
+  refl := by
+    intro x
+    rw [dvd_def]
+    use 0
+    linarith
+  symm := by
+    intro x y hyx
+    rw [dvd_def] at *
+    obtain ⟨p, hyx1⟩ := hyx
+    use -p
+    linarith
+  trans := by
+    intro x y z hyx hzy
+    rw [dvd_def] at *
+    obtain ⟨p, hyx1⟩ := hyx
+    obtain ⟨q, hyx2⟩ := hzy
+    use p + q
+    linarith
+
+
 
 lemma card_eq_cosets_mul_subgroup [Finite G] :
     Nat.card G = Nat.card (G ⧸ H) * Nat.card H := by
