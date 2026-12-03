@@ -277,20 +277,6 @@ speaking, it is the function that takes each integer `x` to a obejct that consis
 
 def IntToEven : ℤ → EvenInts := fun x => ⟨2 * x, ⟨x, by rw [two_mul]⟩ ⟩
 
-
-#synth NonAssocSemiring ℤ
-
-set_option trace.Meta.synthInstance true in
-#synth NonAssocSemiring ℤ
-
-set_option pp.explicit true in
-#synth NonAssocSemiring ℤ
-
-
-#min_imports in
-theorem my_test (x : ℤ) : 2 * x = x + x := by
-  exact two_mul x
-
 /-!
 ## Exercise 0.4
 
