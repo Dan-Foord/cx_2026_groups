@@ -25,6 +25,9 @@ hypothesis.
 You will prove the familiar left and right cancellation results for groups.
 -/
 
+teacher_only in
+#import_bumps
+
 namespace cx_2026
 
 variable {G : Type*} [Group G] {x y z w : G}
@@ -54,7 +57,7 @@ NewTheorem cx_2026.mul_left_cancel
 teacher_only in
 example (h : z * x = z * y) : x = y := by
   calc
-    x = z⁻¹ * (z * x) := by rw [inv_mul_cancel_left] 
+    x = z⁻¹ * (z * x) := by rw [inv_mul_cancel_left]
     _ = z⁻¹ * (z * y) := by rw [h]
     _ = (z⁻¹ * z) * y := by rw [mul_assoc]
     _ =  1 * y := by rw [inv_mul_cancel]
