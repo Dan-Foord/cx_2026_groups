@@ -25,7 +25,7 @@ set_option doc.verso.suggestions false
 
 namespace cx_2026
 
-variable {G : Type*} [Group G] (H : Subgroup G)
+variable {G : Type*} [Group G] (K : Subgroup G)
 
 NewTactic exact rw have use sorry calc
 NewTheorem Nat.card_prod Nat.card_congr Nat.mul_comm Exists.intro
@@ -67,39 +67,42 @@ example : Equivalence (fun x y : ℤ => 12 ∣ y - x) where
     use p + q
     linarith
 
-
-
-lemma card_eq_cosets_mul_subgroup [Finite G] :
-    Nat.card G = Nat.card (G ⧸ H) * Nat.card H := by
-  have e : G ≃ (G ⧸ H) × H := Subgroup.groupEquivQuotientProdSubgroup
-  calc
-    Nat.card G = Nat.card ((G ⧸ H) × H) := by sorry
-    _ = Nat.card (G ⧸ H) * Nat.card H := by sorry
-
-teacher_only in
-example [Finite G] : Nat.card G = Nat.card (G ⧸ H) * Nat.card H := by
-  have e : G ≃ (G ⧸ H) × H := Subgroup.groupEquivQuotientProdSubgroup
-  calc
-    Nat.card G = Nat.card ((G ⧸ H) × H) := by exact Nat.card_congr e
-    _ = Nat.card (G ⧸ H) * Nat.card H := by rw [Nat.card_prod]
-
-NewTheorem card_eq_cosets_mul_subgroup
+open scoped Pointwise
 
 /-!
-## Exercise 0.2
-
-Prove Lagrange's theorem. A proof of `a ∣ b` supplies a number `k` and a proof
-that `b = a * k`. Use the number of left cosets as the witness. After applying
-Exercise 0.1, check the order of the factors.
+## Every element of `G` belongs to a coset
 -/
 
-lemma lagrange [Finite G] : Nat.card H ∣ Nat.card G := by
-  sorry
+lemma coset_union (z : G) : ∃ (g : G), z ∈ (g • K : Set G) := by
+  use z
+  rw [mem_leftCoset_iff]
+  simp
+  done
 
-teacher_only in
-example [Finite G] : Nat.card H ∣ Nat.card G := by
-  use Nat.card (G ⧸ H)
-  rw [card_eq_cosets_mul_subgroup H, Nat.mul_comm]
+
+lemma cosets_disjoint (g1 g2 : G)
+  (h : ∃ (z : G), z ∈ (g1 • K : Set G) ∩ (g2 • K)) : (g1 • K : Set G) = g2 • K := by
+  ext x
+  constructor
+  · intro h1
+    rw [mem_leftCoset_iff] at *
+    obtain ⟨z, hz⟩ := h
+    obtain ⟨hz1, hz2⟩ := hz
+    rw [mem_leftCoset_iff] at *
+    set k := g1⁻¹ * x
+    set k1 := g1⁻¹ * z
+    set k2 := g2⁻¹ * z
+    have heqn : g2⁻¹ * x = k2 * k1⁻¹ * k := by simp [k, k1, k2]
+    rw [heqn]
+    apply K.mul_mem
+    · apply K.mul_mem
+      · exact hz2
+      apply K.inv_mem
+      exact hz1
+    exact h1
+  sorry
+  done
+
 
 /-!
 ## Apply the theorem
