@@ -14,7 +14,7 @@ set_option doc.verso.module true
 set_option doc.verso.suggestions false
 
 /-!
-# Working with predicates, sets, and subtypes,  in Lean
+# Working with predicates, sets, and subtypes in Lean
 
 Fundamentally, Lean is based on types, not sets. We can define sets in Lean,
 but we often need to convert a set into a type. Such a type is called a
