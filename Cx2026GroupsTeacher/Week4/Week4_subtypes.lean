@@ -6,15 +6,10 @@ Authors: Gihan Marasingha
 
 module
 
-import Mathlib
-
-import Mathlib.Algebra.Group.Even
-import Mathlib.Algebra.Ring.Int.Defs
+import Mathlib.Tactic.Ring.RingNF
 import Mathlib.Tactic.Linter.MinImports
-public import Cx2026GroupsTeacher.Week3.Week3_1
 meta import Cx2026GroupsAuthoring
 meta import Cx2026GroupsTools
-meta import Cx2026GroupsAuthoring
 
 set_option doc.verso.module true
 set_option doc.verso.suggestions false
