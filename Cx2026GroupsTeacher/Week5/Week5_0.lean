@@ -6,9 +6,13 @@ Authors: Gihan Marasingha
 
 module
 
-public import Mathlib.GroupTheory.Coset.Card
+public import Cx2026GroupsTeacher.Week4.Week4_1
+public import Mathlib.Data.Finset.Insert
 import Mathlib.Tactic.Use
-meta import Cx2026GroupsTools
+meta import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+meta import Mathlib.Algebra.Group.Nat.Defs
+meta import Mathlib.Data.Finset.Card
+meta import Mathlib.Data.Finset.Union
 meta import Cx2026GroupsAuthoring
 
 set_option doc.verso.module true
@@ -17,90 +21,174 @@ set_option doc.verso.suggestions false
 /-!
 # Lagrange's theorem
 
-MY THOUGHTS:
-
-The setup is that $`G` is a finite group and that $`H` is a subgroup of $`G`.
-
-What I need to prove is that all cosets of $`H`have the same size (i.e. there is a bijection between
-cosets) and (in particular) that each coset has the same size as $`H`.
-
-I also need to show that the cosets of $`H` form a partition of $`G`. From this it follows (why)
-that the size of $`G` is the sum of the sizes of the cosets.
-
-But the sum of the sizes of the cosets is the size of one coset times the number of cosets (as they
-all have the same size). This gives Lagrange's theorem.
--/
-
-/-!
-
-Prior material:
-
-Let $`G` be a finite group and $`H` a subgroup. The distinct left cosets of $`H`
-partition $`G`, and each coset has $`|H|` elements. If $`[G:H]` denotes the number
-of left cosets, then $`|G|=[G:H]\,|H|`. In particular, $`|H|` divides $`|G|`.
-
-In our example modulo 12, there are three cosets, each of size four, so
-$`12=3\cdot 4`. Which part of the proof guarantees that each residue gets
-counted exactly once? Which part gives the four elements in each coset?
+In Week 4 we used left translation to compare the size of a coset with the
+size of its subgroup. This week we will show that the left cosets partition
+the group, then use their common size to prove Lagrange's theorem.
 -/
 
 namespace cx_2026
 
-variable {G : Type*} [Group G] (H : Subgroup G)
-
-NewTactic exact rw have use sorry calc
-NewTheorem Nat.card_prod Nat.card_congr Nat.mul_comm Exists.intro
-
 public section
 
-set_option course.checkProofs true
+open scoped Pointwise
+
+
+def S : Finset ℕ := {1, 2, 3, 4, 5, 6}
+
+def A : Finset (Finset ℕ) :=
+  {{1, 2, 3}, {3, 4, 5}, {4, 5, 6}}
+
 
 /-!
-## Exercise 0.1
+## Exercise 0.1 — Counting subsets
 
-Use {name}`Nat.card_congr` to turn the bijection into an equality of cardinalities.
-Then use {name}`Nat.card_prod` to rewrite the cardinality of the product type.
+Before reading the outputs, list the elements of the union of $`A`. Predict
+the value of `S.card` and the sum of the sizes of the subsets in $`A`.
+Which elements account for the difference? How many times is each counted?
+
+`A.biUnion id` takes the union of the finsets in `A`. Use the three
+evaluations to check your predictions.
 -/
 
-lemma card_eq_cosets_mul_subgroup [Finite G] :
-    Nat.card G = Nat.card (G ⧸ H) * Nat.card H := by
-  have e : G ≃ (G ⧸ H) × H := Subgroup.groupEquivQuotientProdSubgroup
-  calc
-    Nat.card G = Nat.card ((G ⧸ H) × H) := by sorry
-    _ = Nat.card (G ⧸ H) * Nat.card H := by sorry
+#eval S.card
+#eval ∑ B ∈ A, B.card
+#eval decide (A.biUnion id = S)
+
+/-!
+## Exercise 0.2 — Repairing the partition
+
+A partition of $`S` is a collection of nonempty subsets of $`S` whose union
+is $`S` and whose distinct members are disjoint. Each element of $`S` belongs
+to exactly one part, so the sizes of the parts add up to the size of $`S`.
+
+Which element of $`S` is missing from $`A_1`? Which elements are counted
+twice? Edit `A₁` to make it a partition of $`S`, then check that all three
+evaluations return `true`.
+-/
+
+def A₁ : Finset (Finset ℕ) :=
+  {∅, {1, 2, 4, 5}, {4, 5, 6}}
+
+#eval decide (A₁.biUnion id = S)
+#eval decide (S.card = ∑ B ∈ A₁, B.card)
+#eval decide (¬ ∃ B ∈ A₁, B = ∅)
 
 teacher_only in
-example [Finite G] : Nat.card G = Nat.card (G ⧸ H) * Nat.card H := by
-  have e : G ≃ (G ⧸ H) × H := Subgroup.groupEquivQuotientProdSubgroup
-  calc
-    Nat.card G = Nat.card ((G ⧸ H) × H) := by exact Nat.card_congr e
-    _ = Nat.card (G ⧸ H) * Nat.card H := by rw [Nat.card_prod]
+example :
+    let parts : Finset (Finset ℕ) := {{1, 2, 4, 5}, {3, 6}}
+    parts.biUnion id = S ∧ S.card = ∑ B ∈ parts, B.card ∧
+      (¬ ∃ B ∈ parts, B = ∅) := by
+  decide
 
-NewTheorem card_eq_cosets_mul_subgroup
+variable {G : Type*} [Group G] (K : Subgroup G)
 
 /-!
-## Exercise 0.2
+## Exercise 0.3 — Covering the group
 
-Prove Lagrange's theorem. A proof of `a ∣ b` supplies a number `k` and a proof
-that `b = a * k`. Use the number of left cosets as the witness. After applying
-Exercise 0.1, check the order of the factors.
+Let $`z\in G`$. Which coset can you choose to guarantee that it contains
+$`z`? Start with `use` to give the representative. Then rewrite membership
+with {name}`mem_leftCoset_iff` and use inverse cancellation and `K.one_mem`.
+
+How does the same argument show that every coset is nonempty?
 -/
 
-lemma lagrange [Finite G] : Nat.card H ∣ Nat.card G := by
+lemma coset_union (z : G) : ∃ (g : G), z ∈ (g • K : Set G) := by
   sorry
 
 teacher_only in
-example [Finite G] : Nat.card H ∣ Nat.card G := by
-  use Nat.card (G ⧸ H)
-  rw [card_eq_cosets_mul_subgroup H, Nat.mul_comm]
+example (z : G) : ∃ (g : G), z ∈ (g • K : Set G) := by
+  use z
+  rw [mem_leftCoset_iff, inv_mul_cancel]
+  exact K.one_mem
 
 /-!
-## Apply the theorem
+## Exercise 0.4 — Cosets that meet
 
-Could a group of order 12 have a subgroup of order 5? If a subgroup has order
-6, how many distinct left cosets does it have? Explain both answers from the
-counting formula.
+Suppose $`z` lies in both $`g_1K` and $`g_2K`. Start with any $`x\in g_1K`.
+The membership criterion gives three elements of $`K`:
+$`k = g_1^{-1}x`, $`k_1 = g_1^{-1}z` and $`k_2 = g_2^{-1}z`.
+To show that $`x\in g_2K`, we need $`g_2^{-1}x\in K`.
+
+Which adjacent factors cancel when you expand $`k_2 k_1^{-1} k`?
+After rewriting by the resulting identity, prove membership using
+`K.mul_mem` and `K.inv_mem`.
 -/
+
+lemma coset_subset_of_common_member (g1 g2 z : G)
+    (hz1 : z ∈ (g1 • K : Set G)) (hz2 : z ∈ (g2 • K : Set G)) :
+    (g1 • K : Set G) ⊆ g2 • K := by
+  intro x hx
+  rw [mem_leftCoset_iff] at hx hz1 hz2 ⊢
+  have heqn : g2⁻¹ * x = (g2⁻¹ * z) * (g1⁻¹ * z)⁻¹ * (g1⁻¹ * x) := by
+    simp
+  rw [heqn]
+  sorry
+
+teacher_only in
+private lemma coset_subset_of_common_member_solution (g1 g2 z : G)
+    (hz1 : z ∈ (g1 • K : Set G)) (hz2 : z ∈ (g2 • K : Set G)) :
+    (g1 • K : Set G) ⊆ g2 • K := by
+  intro x hx
+  rw [mem_leftCoset_iff] at hx hz1 hz2 ⊢
+  have heqn : g2⁻¹ * x = (g2⁻¹ * z) * (g1⁻¹ * z)⁻¹ * (g1⁻¹ * x) := by
+    simp
+  rw [heqn]
+  exact K.mul_mem (K.mul_mem hz2 (K.inv_mem hz1)) hx
+
+/-!
+## Exercise 0.5 — The reverse inclusion
+
+To show equality of two sets, `apply Set.Subset.antisymm` asks for the two
+inclusions. The first is supplied. What must you swap to get the second?
+Explain why this equality means that distinct cosets are disjoint.
+-/
+
+lemma cosets_disjoint (g1 g2 : G)
+    (h : ∃ z : G, z ∈ (g1 • K : Set G) ∩ (g2 • K)) :
+    (g1 • K : Set G) = g2 • K := by
+  obtain ⟨z, hz1, hz2⟩ := h
+  apply Set.Subset.antisymm
+  · exact coset_subset_of_common_member K g1 g2 z hz1 hz2
+  · sorry
+
+teacher_only in
+example (g1 g2 : G) (h : ∃ z : G, z ∈ (g1 • K : Set G) ∩ (g2 • K)) :
+    (g1 • K : Set G) = g2 • K := by
+  obtain ⟨z, hz1, hz2⟩ := h
+  exact Set.Subset.antisymm
+    (coset_subset_of_common_member_solution K g1 g2 z hz1 hz2)
+    (coset_subset_of_common_member_solution K g2 g1 z hz2 hz1)
+
+/-!
+## Exercise 0.6 — Counting cosets
+
+Suppose $`G` is finite. Let $`C_1,\ldots,C_n` be the distinct left cosets of
+$`K`, so that $`n = |G : K|`. Use the preceding exercises to answer these
+questions on paper.
+
+1. Why does every element of $`G` occur in at least one $`C_i`?
+2. Why can no element of $`G` occur in two different $`C_i`?
+3. If $`C_i = g_i K`, which map from Week 4 shows that $`|C_i| = |K|`?
+
+## Exercise 0.7 — Lagrange's theorem
+
+Write a proof of $`|K| \mid |G|` using your answers. First express $`|G|`
+as a sum of coset sizes, then simplify the sum. What natural number witnesses
+the divisibility? Why must you count distinct cosets?
+
+### Putting the argument together
+
+By Exercise 0.3 the cosets cover $`G`, and by Exercise 0.5 two cosets with
+a common element are equal. Thus every element contributes to exactly one
+term of the sum $`|C_1| + \cdots + |C_n|`.
+
+For each $`C_i = g_i K`, the Week 4 bijection sends $`k\in K` to
+$`g_i k\in C_i`, with inverse $`x \mapsto g_i^{-1}x`. Each term in the
+sum therefore equals $`|K|`. There are $`n` terms, so
+$`|G| = |C_1| + \cdots + |C_n| = |K|\cdot n`. The number of distinct
+cosets is the witness that $`|K|` divides $`|G|`.
+-/
+
 
 end
 

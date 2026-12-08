@@ -211,8 +211,7 @@ example : ℕ ≃ ℤ where
   toFun := NatToInt
   invFun := IntToNat
   left_inv := by
-    dsimp [LeftInverse]
-    show ∀ (n : ℕ), IntToNat (NatToInt n) = n
+    change ∀ (n : ℕ), IntToNat (NatToInt n) = n
     intro n
     dsimp [NatToInt]
     by_cases h : n % 2 = 0
@@ -231,8 +230,7 @@ example : ℕ ≃ ℤ where
   toFun := NatToInt
   invFun := IntToNat'
   left_inv := by
-    dsimp [LeftInverse]
-    show ∀ (n : ℕ), IntToNat' (NatToInt n) = n
+    change ∀ (n : ℕ), IntToNat' (NatToInt n) = n
     intro n
     dsimp [NatToInt]
     by_cases h : n % 2 = 0
@@ -243,8 +241,7 @@ example : ℕ ≃ ℤ where
       dsimp [IntToNat']
       sorry
   right_inv := by
-    dsimp [RightInverse, LeftInverse]
-    show ∀ (m : ℤ), NatToInt (IntToNat' m) = m
+    change ∀ (m : ℤ), NatToInt (IntToNat' m) = m
     intro m
     dsimp [IntToNat']
     by_cases h : m ≥ 0
@@ -277,20 +274,6 @@ speaking, it is the function that takes each integer `x` to a obejct that consis
 
 def IntToEven : ℤ → EvenInts := fun x => ⟨2 * x, ⟨x, by rw [two_mul]⟩ ⟩
 
-
-#synth NonAssocSemiring ℤ
-
-set_option trace.Meta.synthInstance true in
-#synth NonAssocSemiring ℤ
-
-set_option pp.explicit true in
-#synth NonAssocSemiring ℤ
-
-
-#min_imports in
-theorem my_test (x : ℤ) : 2 * x = x + x := by
-  exact two_mul x
-
 /-!
 ## Exercise 0.4
 
@@ -311,6 +294,11 @@ example : ℤ ≃ EvenInts where
     -- Then use the `grind` tactic to complete this part of the proof.
     sorry
   right_inv := by
+    intro n
+    apply Subtype.ext
+    have hn : ∃ k, n.val = k + k := n.property
+    -- For the remainder of the proof, use `change` to restate the target into an equation
+    -- involving `n.val` then use `grind` to complete the argument.
     sorry
 
 teacher_only in
@@ -321,7 +309,11 @@ example : ℤ ≃ EvenInts where
     dsimp [IntToEven, LeftInverse, EvenToInt']
     grind
   right_inv := by
-    sorry
+    intro n
+    apply Subtype.ext
+    have hn : ∃ k, n.val = k + k := n.property
+    change 2 * (n.val / 2) = n.val
+    grind
 
 end IntEven
 

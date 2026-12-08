@@ -13,7 +13,13 @@ set_option doc.verso.module true
 /-!
 # Week 4
 
-Translate a subgroup to form its left cosets. You will use an equivalence
-relation to explain why the cosets partition the group and a bijection to
-explain why all the cosets have the same size.
+You will investigate what it means for a set {lit}`S` and a set {lit}`T` to have the same size.
+This is the notion of _equivalence_ of sets. [^Terminology]
+
+Given a group $`G`, a subset $`S` of $`G`, and an element $`g ∈ G` you will prove that the coset
+$`gS` has the same size as $`S`.
+
+
+[^Terminology]: Technically, we ask what it means for a type {lit}`S` and a type {lit}`T` to have
+the same size or to be equivalent.
 -/
