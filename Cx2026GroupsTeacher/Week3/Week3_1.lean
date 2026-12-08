@@ -30,6 +30,9 @@ prove the identity, multiplication, and inverse conditions. The set notation
 part. Use `⟨_, _⟩` to combine two proofs into a conjunction.
 -/
 
+teacher_only in
+#import_bumps
+
 namespace cx_2026
 
 variable {G : Type*} [Group G] (H K : Subgroup G)

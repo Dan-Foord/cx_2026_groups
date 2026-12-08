@@ -41,6 +41,8 @@ When the target says that a product is in `H`, `apply H.mul_mem` changes the
 problem into two goals, one for each factor. A `·` starts the proof of one goal.
 -/
 
+teacher_only in
+#import_bumps
 namespace cx_2026
 
 variable {G : Type*} [Group G] (H : Subgroup G)
