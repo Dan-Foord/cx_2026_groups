@@ -20,7 +20,15 @@ set_option doc.verso.module true
 set_option doc.verso.suggestions false
 
 /-!
-# Equivalence relations and partitions
+# Sets of subsets and partitions
+
+Given a set $`S`, we can construct a set of subsets of $`S`.
+
+We'll go on to consider _partitions_ of $`S`. A partition of $`S` is a set $`A` of non-empty subsets
+of $`S` such that:
+
+* Every element of $`S` is in some element of $`A`
+* Any two distinct distinct elements of $`A` are disjoint (have no comment element)
 -/
 
 namespace cx_2026
@@ -38,36 +46,64 @@ NewTactic intro ring norm_num linarith obtain
 
 NewTheorem dvd_def propext
 
+open scoped Pointwise
+
+
+def S : Finset ℕ := {1, 2, 3, 4, 5, 6}
+
+def A : Finset (Finset ℕ) :=
+  {{1, 2, 3}, {3, 4, 5}, {4, 5, 6}}
+
+
 /-!
-## Equivalence relations
+We've discussed what it means for two types to be _equivalent_. There is also a notion of the
+cardinality of a finite set, which is a natural number. Two sets have the same cardinality if and
+only of the corresponding types are equivalent.
 
-Let $`S` be a set and let
-
-Use {name}`Nat.card_congr` to turn the bijection into an equality of cardinalities.
-Then use {name}`Nat.card_prod` to rewrite the cardinality of the product type.
+Here, we evaluate `S.card`, the cardinality of `S`. This is `6`. We then calculate the sum of
+cardinalities of elements of `A`. This is `9`.
 -/
 
-example : Equivalence (fun x y : ℤ => 12 ∣ y - x) where
-  refl := by
-    intro x
-    rw [dvd_def]
-    use 0
-    linarith
-  symm := by
-    intro x y hyx
-    rw [dvd_def] at *
-    obtain ⟨p, hyx1⟩ := hyx
-    use -p
-    linarith
-  trans := by
-    intro x y z hyx hzy
-    rw [dvd_def] at *
-    obtain ⟨p, hyx1⟩ := hyx
-    obtain ⟨q, hyx2⟩ := hzy
-    use p + q
-    linarith
+#eval S.card
+#eval ∑ B ∈ A, B.card
 
-open scoped Pointwise
+
+/-!
+Note that the _union_ of all elements of $`A` is $`S`. We compute this below.
+-/
+
+#eval decide (A.biUnion id = S)
+
+/-!
+## Exercise 0.1
+
+Modify the definition of $`A_1` below so that
+
+1. the $`S` is the union of the elements of $`A_1`,
+2. the cardinality of $`S` equals the sum of the cardinalities of the elements of $`A_1`,
+3. None of the elements of $`A_1` are the empty set.
+-/
+
+def A₁ : Finset (Finset ℕ) :=
+  {∅, {1, 2, 4, 5}, {4, 5, 6}}
+
+#eval decide (A₁.biUnion id = S)
+#eval decide (S.card = ∑ B ∈ A₁, B.card)
+#eval decide (¬ ∃ B ∈ A₁, B = ∅)
+
+/-!
+## Partitions
+
+Given a set $`S`, a _partition_ of $`S` is a set $`A` of subsets of $`S` such that
+
+1. $`A` does not contain the emptyset,
+2. the union of the elements of $`A` equals $`S`,
+3. distinct elements of $`A` are disjoint (contain no common element).
+
+One can show that if $`A` is a partition of $`S` (and if $`S` is finite), then the cardinality of
+$`S` equals the sum of the cardinalities of the elements of $`A`.
+-/
+
 
 /-!
 ## Every element of `G` belongs to a coset
@@ -102,15 +138,6 @@ lemma cosets_disjoint (g1 g2 : G)
     exact h1
   sorry
   done
-
-
-/-!
-## Apply the theorem
-
-Could a group of order 12 have a subgroup of order 5? If a subgroup has order
-6, how many distinct left cosets does it have? Explain both answers from the
-counting formula.
--/
 
 end
 
