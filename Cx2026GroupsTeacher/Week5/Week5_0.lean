@@ -7,7 +7,7 @@ Authors: Gihan Marasingha
 module
 
 public import Cx2026GroupsTeacher.Week4.Week4_1
-public import Mathlib.GroupTheory.Coset.Card
+public import Mathlib.Data.Finset.Insert
 import Mathlib.Tactic.Use
 meta import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 meta import Mathlib.Algebra.Group.Nat.Defs
@@ -162,46 +162,34 @@ example (g1 g2 : G) (h : ∃ z : G, z ∈ (g1 • K : Set G) ∩ (g2 • K)) :
 /-!
 ## Exercise 0.6 — Counting cosets
 
-In Lean, `G ⧸ K` is the type of distinct left cosets. For a finite group,
-`Nat.card (G ⧸ K)` is the number of parts in our partition. Left translation
-gives a bijection between each coset and `K`. Choosing a representative for
-each coset lets us combine these bijections into
-{name}`Subgroup.groupEquivQuotientProdSubgroup`, an equivalence between `G`
-and `(G ⧸ K) × K`.
+Suppose $`G` is finite. Let $`C_1,\ldots,C_n` be the distinct left cosets of
+$`K`, so that $`n = |G : K|`. Use the preceding exercises to answer these
+questions on paper.
 
-Use {name}`Nat.card_congr` with this equivalence for the first equality.
-Which lemma turns the cardinality of the product into a product of cardinalities?
--/
+1. Why does every element of $`G` occur in at least one $`C_i`?
+2. Why can no element of $`G` occur in two different $`C_i`?
+3. If $`C_i = g_i K`, which map from Week 4 shows that $`|C_i| = |K|`?
 
-lemma card_eq_cosets_mul_subgroup [Finite G] :
-    Nat.card G = Nat.card (G ⧸ K) * Nat.card K := by
-  calc
-    Nat.card G = Nat.card ((G ⧸ K) × K) := by sorry
-    _ = Nat.card (G ⧸ K) * Nat.card K := by sorry
-
-teacher_only in
-private lemma card_eq_cosets_mul_subgroup_solution [Finite G] :
-    Nat.card G = Nat.card (G ⧸ K) * Nat.card K := by
-  calc
-    Nat.card G = Nat.card ((G ⧸ K) × K) :=
-      Nat.card_congr Subgroup.groupEquivQuotientProdSubgroup
-    _ = Nat.card (G ⧸ K) * Nat.card K := Nat.card_prod _ _
-
-/-!
 ## Exercise 0.7 — Lagrange's theorem
 
-To prove that `Nat.card K` divides `Nat.card G`, supply a natural number
-`n` for which `Nat.card G = Nat.card K * n`. What is the witness in
-`card_eq_cosets_mul_subgroup`? Compare the order of the two factors.
+Write a proof of $`|K| \mid |G|` using your answers. First express $`|G|`
+as a sum of coset sizes, then simplify the sum. What natural number witnesses
+the divisibility? Why must you count distinct cosets?
+
+### Putting the argument together
+
+By Exercise 0.3 the cosets cover $`G`, and by Exercise 0.5 two cosets with
+a common element are equal. Thus every element contributes to exactly one
+term of the sum $`|C_1| + \cdots + |C_n|`.
+
+For each $`C_i = g_i K`, the Week 4 bijection sends $`k\in K` to
+$`g_i k\in C_i`, with inverse $`x \mapsto g_i^{-1}x`. Each term in the
+sum therefore equals $`|K|`. There are $`n` terms, so
+$`|G| = |C_1| + \cdots + |C_n| = |K|\cdot n`. The number of distinct
+cosets is the witness that $`|K|` divides $`|G|`.
+
+Week 6 formalises this counting argument in Lean.
 -/
-
-theorem lagrange [Finite G] : Nat.card K ∣ Nat.card G := by
-  sorry
-
-teacher_only in
-example [Finite G] : Nat.card K ∣ Nat.card G := by
-  use Nat.card (G ⧸ K)
-  rw [card_eq_cosets_mul_subgroup_solution K, Nat.mul_comm]
 
 
 end

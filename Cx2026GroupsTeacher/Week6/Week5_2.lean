@@ -15,8 +15,8 @@ set_option doc.verso.suggestions false
 /-!
 # Lagrange's theorem: assembling the coset argument
 
-This is a worked follow-up to Week 5.0. It counts the cosets by summing
-the sizes of the parts in the partition.
+This is the Lean version of the counting argument from Week 5.0. It adds
+the sizes of the parts in the partition of the group into left cosets.
 The mathematical work is organised as follows.
 
 1. Use the coset membership criterion to finish the partition argument:
