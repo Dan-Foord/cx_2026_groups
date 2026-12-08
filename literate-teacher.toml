@@ -85,5 +85,8 @@ title = "Week 5.0: Lagrange's theorem"
 [modules."Cx2026GroupsTeacher.Week6"]
 title = "Week 6"
 
+[modules."Cx2026GroupsTeacher.Week6.Week5_2"]
+title = "Lagrange's theorem by summing coset sizes"
+
 [modules."Cx2026GroupsTeacher.Week6.Week2_3"]
 title = "Orders of elements"

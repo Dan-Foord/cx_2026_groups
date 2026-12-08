@@ -15,13 +15,14 @@ set_option doc.verso.suggestions false
 /-!
 # Lagrange's theorem: assembling the coset argument
 
-This is a worked alternative to Week 5.0, following its “MY THOUGHTS”.
+This is a worked follow-up to Week 5.0. It counts the cosets by summing
+the sizes of the parts in the partition.
 The mathematical work is organised as follows.
 
-1. Use Week 4's membership criterion to finish the partition argument:
+1. Use the coset membership criterion to finish the partition argument:
    every element belongs to a coset, and two cosets which meet are equal.
 2. Count a partition by adding the sizes of its parts.
-3. Apply Week 4's result that every coset has the same size as the subgroup.
+3. Apply the result that every coset has the same size as the subgroup.
 4. Deduce Lagrange's theorem by supplying the number of distinct cosets as
    the witness for divisibility.
 
@@ -45,8 +46,8 @@ variable {G : Type*} [Group G] (H : Subgroup G)
 /-!
 ## 1. Make the partition argument precise
 
-Week 4 proved the equivalence-relation laws in an unnamed example. We give
-that argument a name here so that its symmetry and transitivity can be used.
+The coset membership criterion gives an equivalence relation. We prove
+its laws here so that we can use symmetry and transitivity.
 The group identities in this proof are the ones from Week 2.
 -/
 
@@ -149,7 +150,7 @@ lemma card_eq_sum_coset_cards [Finite G] :
 /-!
 ## 3. All the summands are equal
 
-Week 4's {name}`cx_2026.left_coset_card` says that translation gives each
+{name}`cx_2026.left_coset_card` says that translation gives each
 coset the same cardinality as `H`. We apply it to a representative of `C`.
 Choosing a representative here is only a way to use that earlier lemma;
 we still count each distinct coset once.
