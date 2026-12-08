@@ -155,8 +155,6 @@ $`g_i k\in C_i`, with inverse $`x \mapsto g_i^{-1}x`. Each term in the
 sum therefore equals $`|K|`. There are $`n` terms, so
 $`|G| = |C_1| + \cdots + |C_n| = |K|\cdot n`. The number of distinct
 cosets is the witness that $`|K|` divides $`|G|`.
-
-Week 6 formalises this counting argument in Lean.
 -/
 
 
