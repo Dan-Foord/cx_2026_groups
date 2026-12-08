@@ -8,43 +8,27 @@ module
 
 public import Cx2026GroupsTeacher.Week4.Week4_1
 public import Mathlib.GroupTheory.Coset.Card
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Use
-import Mathlib.Data.ZMod.Basic
-meta import Mathlib.Data.ZMod.Basic
-meta import Cx2026GroupsTools
+meta import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+meta import Mathlib.Algebra.Group.Nat.Defs
+meta import Mathlib.Data.Finset.Card
+meta import Mathlib.Data.Finset.Union
 meta import Cx2026GroupsAuthoring
 
 set_option doc.verso.module true
 set_option doc.verso.suggestions false
 
 /-!
-# Sets of subsets and partitions
+# Lagrange's theorem
 
-Given a set $`S`, we can construct a set of subsets of $`S`.
-
-We'll go on to consider _partitions_ of $`S`. A partition of $`S` is a set $`A` of non-empty subsets
-of $`S` such that:
-
-* Every element of $`S` is in some element of $`A`
-* Any two distinct distinct elements of $`A` are disjoint (have no comment element)
+In Week 4 we used left translation to compare the size of a coset with the
+size of its subgroup. This week we will show that the left cosets partition
+the group, then use their common size to prove Lagrange's theorem.
 -/
 
 namespace cx_2026
 
-variable {G : Type*} [Group G] (K : Subgroup G)
-
-NewTactic exact rw have use sorry calc
-NewTheorem Nat.card_prod Nat.card_congr Nat.mul_comm Exists.intro
-
 public section
-
--- set_option course.checkProofs true
-
-NewTactic intro ring norm_num linarith obtain
-
-NewTheorem dvd_def propext
 
 open scoped Pointwise
 
@@ -56,32 +40,30 @@ def A : Finset (Finset ℕ) :=
 
 
 /-!
-We've discussed what it means for two types to be _equivalent_. There is also a notion of the
-cardinality of a finite set, which is a natural number. Two sets have the same cardinality if and
-only of the corresponding types are equivalent.
+## Exercise 0.1 — Counting subsets
 
-Here, we evaluate `S.card`, the cardinality of `S`. This is `6`. We then calculate the sum of
-cardinalities of elements of `A`. This is `9`.
+Before reading the outputs, list the elements of the union of $`A`. Predict
+the value of `S.card` and the sum of the sizes of the subsets in $`A`.
+Which elements account for the difference? How many times is each counted?
+
+`A.biUnion id` takes the union of the finsets in `A`. Use the three
+evaluations to check your predictions.
 -/
 
 #eval S.card
 #eval ∑ B ∈ A, B.card
-
-
-/-!
-Note that the _union_ of all elements of $`A` is $`S`. We compute this below.
--/
-
 #eval decide (A.biUnion id = S)
 
 /-!
-## Exercise 0.1
+## Exercise 0.2 — Repairing the partition
 
-Modify the definition of $`A_1` below so that
+A partition of $`S` is a collection of nonempty subsets of $`S` whose union
+is $`S` and whose distinct members are disjoint. Each element of $`S` belongs
+to exactly one part, so the sizes of the parts add up to the size of $`S`.
 
-1. the $`S` is the union of the elements of $`A_1`,
-2. the cardinality of $`S` equals the sum of the cardinalities of the elements of $`A_1`,
-3. None of the elements of $`A_1` are the empty set.
+Which element of $`S` is missing from $`A_1`? Which elements are counted
+twice? Edit `A₁` to make it a partition of $`S`, then check that all three
+evaluations return `true`.
 -/
 
 def A₁ : Finset (Finset ℕ) :=
@@ -91,53 +73,136 @@ def A₁ : Finset (Finset ℕ) :=
 #eval decide (S.card = ∑ B ∈ A₁, B.card)
 #eval decide (¬ ∃ B ∈ A₁, B = ∅)
 
-/-!
-## Partitions
+teacher_only in
+example :
+    let parts : Finset (Finset ℕ) := {{1, 2, 4, 5}, {3, 6}}
+    parts.biUnion id = S ∧ S.card = ∑ B ∈ parts, B.card ∧
+      (¬ ∃ B ∈ parts, B = ∅) := by
+  decide
 
-Given a set $`S`, a _partition_ of $`S` is a set $`A` of subsets of $`S` such that
-
-1. $`A` does not contain the emptyset,
-2. the union of the elements of $`A` equals $`S`,
-3. distinct elements of $`A` are disjoint (contain no common element).
-
-One can show that if $`A` is a partition of $`S` (and if $`S` is finite), then the cardinality of
-$`S` equals the sum of the cardinalities of the elements of $`A`.
--/
-
+variable {G : Type*} [Group G] (K : Subgroup G)
 
 /-!
-## Every element of `G` belongs to a coset
+## Exercise 0.3 — Covering the group
+
+Let $`z\in G`$. Which coset can you choose to guarantee that it contains
+$`z`? Start with `use` to give the representative. Then rewrite membership
+with {name}`mem_leftCoset_iff` and use inverse cancellation and `K.one_mem`.
+
+How does the same argument show that every coset is nonempty?
 -/
 
 lemma coset_union (z : G) : ∃ (g : G), z ∈ (g • K : Set G) := by
-  use z
-  rw [mem_leftCoset_iff]
-  simp
-  done
+  sorry
 
+teacher_only in
+example (z : G) : ∃ (g : G), z ∈ (g • K : Set G) := by
+  use z
+  rw [mem_leftCoset_iff, inv_mul_cancel]
+  exact K.one_mem
+
+/-!
+## Exercise 0.4 — Cosets that meet
+
+Suppose $`z` lies in both $`g_1K` and $`g_2K`. Start with any $`x\in g_1K`.
+The membership criterion gives three elements of $`K`:
+$`k = g_1^{-1}x`, $`k_1 = g_1^{-1}z` and $`k_2 = g_2^{-1}z`.
+To show that $`x\in g_2K`, we need $`g_2^{-1}x\in K`.
+
+Which adjacent factors cancel when you expand $`k_2 k_1^{-1} k`?
+After rewriting by the resulting identity, prove membership using
+`K.mul_mem` and `K.inv_mem`.
+-/
+
+lemma coset_subset_of_common_member (g1 g2 z : G)
+    (hz1 : z ∈ (g1 • K : Set G)) (hz2 : z ∈ (g2 • K : Set G)) :
+    (g1 • K : Set G) ⊆ g2 • K := by
+  intro x hx
+  rw [mem_leftCoset_iff] at hx hz1 hz2 ⊢
+  have heqn : g2⁻¹ * x = (g2⁻¹ * z) * (g1⁻¹ * z)⁻¹ * (g1⁻¹ * x) := by
+    simp
+  rw [heqn]
+  sorry
+
+teacher_only in
+private lemma coset_subset_of_common_member_solution (g1 g2 z : G)
+    (hz1 : z ∈ (g1 • K : Set G)) (hz2 : z ∈ (g2 • K : Set G)) :
+    (g1 • K : Set G) ⊆ g2 • K := by
+  intro x hx
+  rw [mem_leftCoset_iff] at hx hz1 hz2 ⊢
+  have heqn : g2⁻¹ * x = (g2⁻¹ * z) * (g1⁻¹ * z)⁻¹ * (g1⁻¹ * x) := by
+    simp
+  rw [heqn]
+  exact K.mul_mem (K.mul_mem hz2 (K.inv_mem hz1)) hx
+
+/-!
+## Exercise 0.5 — The reverse inclusion
+
+To show equality of two sets, `apply Set.Subset.antisymm` asks for the two
+inclusions. The first is supplied. What must you swap to get the second?
+Explain why this equality means that distinct cosets are disjoint.
+-/
 
 lemma cosets_disjoint (g1 g2 : G)
-  (h : ∃ (z : G), z ∈ (g1 • K : Set G) ∩ (g2 • K)) : (g1 • K : Set G) = g2 • K := by
-  ext x
-  constructor
-  · intro h1
-    rw [mem_leftCoset_iff] at *
-    obtain ⟨z, hz⟩ := h
-    obtain ⟨hz1, hz2⟩ := hz
-    rw [mem_leftCoset_iff] at *
-    set k := g1⁻¹ * x
-    set k1 := g1⁻¹ * z
-    set k2 := g2⁻¹ * z
-    have heqn : g2⁻¹ * x = k2 * k1⁻¹ * k := by simp [k, k1, k2]
-    rw [heqn]
-    apply K.mul_mem
-    · apply K.mul_mem
-      · exact hz2
-      apply K.inv_mem
-      exact hz1
-    exact h1
+    (h : ∃ z : G, z ∈ (g1 • K : Set G) ∩ (g2 • K)) :
+    (g1 • K : Set G) = g2 • K := by
+  obtain ⟨z, hz1, hz2⟩ := h
+  apply Set.Subset.antisymm
+  · exact coset_subset_of_common_member K g1 g2 z hz1 hz2
+  · sorry
+
+teacher_only in
+example (g1 g2 : G) (h : ∃ z : G, z ∈ (g1 • K : Set G) ∩ (g2 • K)) :
+    (g1 • K : Set G) = g2 • K := by
+  obtain ⟨z, hz1, hz2⟩ := h
+  exact Set.Subset.antisymm
+    (coset_subset_of_common_member_solution K g1 g2 z hz1 hz2)
+    (coset_subset_of_common_member_solution K g2 g1 z hz2 hz1)
+
+/-!
+## Exercise 0.6 — Counting cosets
+
+In Lean, `G ⧸ K` is the type of distinct left cosets. For a finite group,
+`Nat.card (G ⧸ K)` is the number of parts in our partition. Left translation
+gives a bijection between each coset and `K`. Choosing a representative for
+each coset lets us combine these bijections into
+{name}`Subgroup.groupEquivQuotientProdSubgroup`, an equivalence between `G`
+and `(G ⧸ K) × K`.
+
+Use {name}`Nat.card_congr` with this equivalence for the first equality.
+Which lemma turns the cardinality of the product into a product of cardinalities?
+-/
+
+lemma card_eq_cosets_mul_subgroup [Finite G] :
+    Nat.card G = Nat.card (G ⧸ K) * Nat.card K := by
+  calc
+    Nat.card G = Nat.card ((G ⧸ K) × K) := by sorry
+    _ = Nat.card (G ⧸ K) * Nat.card K := by sorry
+
+teacher_only in
+private lemma card_eq_cosets_mul_subgroup_solution [Finite G] :
+    Nat.card G = Nat.card (G ⧸ K) * Nat.card K := by
+  calc
+    Nat.card G = Nat.card ((G ⧸ K) × K) :=
+      Nat.card_congr Subgroup.groupEquivQuotientProdSubgroup
+    _ = Nat.card (G ⧸ K) * Nat.card K := Nat.card_prod _ _
+
+/-!
+## Exercise 0.7 — Lagrange's theorem
+
+To prove that `Nat.card K` divides `Nat.card G`, supply a natural number
+`n` for which `Nat.card G = Nat.card K * n`. What is the witness in
+`card_eq_cosets_mul_subgroup`? Compare the order of the two factors.
+-/
+
+theorem lagrange [Finite G] : Nat.card K ∣ Nat.card G := by
   sorry
-  done
+
+teacher_only in
+example [Finite G] : Nat.card K ∣ Nat.card G := by
+  use Nat.card (G ⧸ K)
+  rw [card_eq_cosets_mul_subgroup_solution K, Nat.mul_comm]
+
 
 end
 
