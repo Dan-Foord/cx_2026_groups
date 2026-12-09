@@ -5,6 +5,7 @@ Authors: Gihan Marasingha
 -/
 
 import Cx2026GroupsTeacher.Week4.Week4_0
+import Cx2026GroupsTeacher.Week4.Week4_subtypes
 import Cx2026GroupsTeacher.Week4.Week4_1
 
 set_option doc.verso.module true

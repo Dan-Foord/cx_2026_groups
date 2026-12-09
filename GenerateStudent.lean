@@ -142,9 +142,18 @@ private def projectConfig (config : ExportConfig) (source settings : Table) (rel
       -- A module without an override uses Verso's default title and URL.
       if let some value := modules.find? (moduleKey name) then
         studentModules := RBDict.insert (moduleKey (studentName config name)) value studentModules
-  let source := source.filter (fun key _ => key != `student)
+  let source : Table := source.filter (fun key _ => key != `student)
+  let .ok (order : Array Name) _ := source.decodeD `order #[] #[]
+    | throw <| IO.userError s!"Expected an array of module names for order in {config.path}"
+  let studentOrder := order.filterMap fun name =>
+    if name != config.teacherRoot && released.contains name then
+      some (studentName config name)
+    else
+      none
   if combined then
     let both := studentModules.items.foldl (fun acc (key, value) => RBDict.insert key value acc) modules
+    let combinedOrder := order ++ studentOrder.filter (fun name => !order.contains name)
+    let source := source.insertUnless combinedOrder.isEmpty `order (Lake.toToml combinedOrder)
     return s!"# Generated from {config.path}.\n" ++
       ppTable (RBDict.insert `modules (.table .missing both) source)
   let studentOverview ← tableAt config.path modules overviewKey
@@ -154,6 +163,7 @@ private def projectConfig (config : ExportConfig) (source settings : Table) (rel
   studentModules := RBDict.insert overviewKey (.table .missing studentOverview) studentModules
   let targets := #[Lake.toToml (Table.empty.insert `library config.studentRoot.toString)]
   let output := source.filter (fun key _ => key != `order)
+  let output := output.insertUnless studentOrder.isEmpty `order (Lake.toToml studentOrder)
   let output := RBDict.insert `targets (.array .missing targets) output
   let output := RBDict.insert `modules (.table .missing studentModules) output
   let output := RBDict.insert `hide_commands (Lake.toToml hideCommands) output

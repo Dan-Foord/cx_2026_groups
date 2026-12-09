@@ -91,7 +91,11 @@ they can be moved to the Teacher tree before regenerating.
 
 The `[student]` table sets the public overview title and command visibility.
 Both sites get lesson titles from the Teacher module entries, with the Student
-module names derived automatically. Files committed to a public repository are
+module names derived automatically. To set the navigation order within a week,
+list the full Teacher lesson module names in the top-level `order` array.
+Verso shows listed siblings first, then the remaining siblings alphabetically.
+The exporter carries the order over to released Student lessons.
+Files committed to a public repository are
 accessible there even if the public website excludes them.
 
 ### Reusing the exporter in another Lake project

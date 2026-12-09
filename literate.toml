@@ -2,6 +2,7 @@
 landing_page = "Cx2026Groups"
 hide_commands = ["import", "#min_imports", "set_option", "#import_bumps", "namespace", "section", "NewTactic", "NewTheorem", "public section", "end"]
 extra_css = ["course.css"]
+order = ["Cx2026Groups.Week4.Week4_0", "Cx2026Groups.Week4.Week4_subtypes", "Cx2026Groups.Week4.Week4_1"]
 
 [[targets]]
 library = "Cx2026Groups"
@@ -26,6 +27,7 @@ description = "Curriculum X 2026–27: interactive course notes and Lean proofs.
 "Cx2026Groups.Week4" = {title = "Week 4"}
 "Cx2026Groups.Week4.Week4_0" = {title = "Week 4.0: Cardinality, invertible functions"}
 "Cx2026Groups.Week4.Week4_1" = {title = "Week 4.1: Left Cosets"}
+"Cx2026Groups.Week4.Week4_subtypes" = {title = "Week 4.subtypes: Subtypes"}
 "Cx2026Groups.Week5" = {title = "Week 5"}
 "Cx2026Groups.Week5.Week5_0" = {title = "Week 5.0: Lagrange's theorem"}
 Cx2026Groups = {title = "Course overview"}

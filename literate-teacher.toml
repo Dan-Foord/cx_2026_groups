@@ -1,6 +1,12 @@
 # Source for the generated Student config and the local combined site.
 landing_page = "Cx2026Groups"
-order = ["Cx2026Groups", "Cx2026GroupsTeacher"]
+order = [
+  "Cx2026Groups",
+  "Cx2026GroupsTeacher",
+  "Cx2026GroupsTeacher.Week4.Week4_0",
+  "Cx2026GroupsTeacher.Week4.Week4_subtypes",
+  "Cx2026GroupsTeacher.Week4.Week4_1",
+]
 hide_commands = ["import", "#min_imports", "set_option", "#import_bumps", "namespace", "section", "NewTactic", "NewTheorem", "public section", "end", "open"]
 extra_css = ["course.css"]
 
@@ -72,6 +78,9 @@ title = "Week 4"
 
 [modules."Cx2026GroupsTeacher.Week4.Week4_0"]
 title = "Week 4.0: Cardinality, invertible functions"
+
+[modules."Cx2026GroupsTeacher.Week4.Week4_subtypes"]
+title = "Week 4.subtypes: Subtypes"
 
 [modules."Cx2026GroupsTeacher.Week4.Week4_1"]
 title = "Week 4.1: Left Cosets"
