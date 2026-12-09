@@ -60,7 +60,9 @@ Show that if $`n` is an even integer, then so is $`n + 6`.  For this, you can us
 example (n : ℤ) : Even n → Even (n + 6) := by
   intro h
   obtain ⟨r, hr⟩ := h
-  sorry
+  use r + 3
+  rw [hr]
+  ring
   done
 
 /-!
@@ -90,6 +92,8 @@ $`n + 6`?
 
 example (n : ℤ) : n ∈ EvenSet → EvenSet (n + 6) := by
   intro h
+  obtain \<r, hr\> := h
+  use 
   sorry
 
 /-!

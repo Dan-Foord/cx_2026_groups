@@ -86,7 +86,11 @@ How does the same argument show that every coset is nonempty?
 -/
 
 lemma coset_union (z : G) : ∃ (g : G), z ∈ (g • K : Set G) := by
-  sorry
+  use z
+  rw [mem_leftCoset_iff]
+  rw [inv_mul_cancel]
+  rw [one_mem]
+  exact K.one_mem
 
 /-!
 ## Exercise 0.4 — Cosets that meet
